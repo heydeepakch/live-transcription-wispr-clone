@@ -1,73 +1,78 @@
-# React + TypeScript + Vite
+# Wispr Flow Clone
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A voice-to-text desktop application built with Tauri, React, and Deepgram. This application provides real-time speech-to-text transcription with low latency.
 
-Currently, two official plugins are available:
+## Setup Instructions
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+### Prerequisites
 
-## React Compiler
+1. Rust and Cargo: Install from https://rustup.rs/
+2. Node.js and npm: Install from https://nodejs.org/
+3. Deepgram API Key: Sign up at https://console.deepgram.com/ to get your key.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+### Environment Configuration
 
-## Expanding the ESLint configuration
+The application retrieves the Deepgram API key from the system environment for security.
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+#### Windows (PowerShell)
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```powershell
+$env:DEEPGRAM_API_KEY="your_api_key_here"
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+#### Linux/macOS
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+export DEEPGRAM_API_KEY="your_api_key_here"
 ```
+
+Alternatively, you can create a .env file in the src-tauri directory (requires dotenv crate setup in Rust, currently configured for direct environment variable access).
+
+### Installation and Running
+
+1. Clone the repository and navigate to the project directory:
+
+```bash
+cd wispr-flow-clone
+```
+
+2. Install dependencies:
+
+```bash
+npm install
+```
+
+3. Run the application in development mode:
+
+```bash
+npm run tauri:dev
+```
+
+## Architectural Decisions
+
+### Desktop Shell: Tauri
+
+Tauri was chosen for the desktop shell to provide a native experience with a smaller bundle size and better performance compared to Electron. It allows for secure integration with the operating system.
+
+### Frontend: React and TypeScript
+
+React is used for building the user interface due to its component-based architecture and robust ecosystem. TypeScript provides static typing, which improves code reliability and developer productivity.
+
+### Transcription: Deepgram API
+
+Deepgram provides high-accuracy, low-latency speech recognition. The application uses Deepgram's real-time streaming API via WebSockets to provide instant feedback to the user.
+
+### Audio Capture: MediaDevices API
+
+Audio capture is handled in the frontend using the browser's MediaDevices API. This approach simplifies the audio pipeline while remaining highly reliable for capturing microphone input.
+
+### Security: Backend Key Management
+
+The Deepgram API key is handled by the Tauri Rust backend. The frontend requests the key via a Tauri command, ensuring the key is not hardcoded in the client-side JavaScript.
+
+## Known Limitations
+
+1. Internet Connection: The application requires an active internet connection to communicate with the Deepgram API.
+2. Mono Audio: Audio is captured in single-channel (mono) at 16kHz, which is optimized for voice but may not be suitable for other audio types.
+3. API Quotas: Transcription is subject to Deepgram's API usage limits and quotas.
+4. Noise Sensitivity: Accuracy can be affected by high levels of background noise or low-quality microphone hardware.
