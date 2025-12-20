@@ -24,7 +24,7 @@ interface RecorderButtonProps {
           transition: "all 0.2s",
         }}
       >
-        {recording ? "⏹ Stop Recording" : "🎤 Start Recording"}
+        {recording ? "Stop Recording" : "Start Recording"}
       </button>
     );
   }
